@@ -4,6 +4,40 @@ API REST pour la gestion des déchets et des opérations terrain.
 
 ---
 
+## 🚦 Statut CI
+
+![CI](https://github.com/<OWNER>/<REPO>/actions/workflows/ci.yml/badge.svg)
+
+## 📚 Documentation API
+
+La documentation Swagger est accessible sur :
+
+- http://localhost:3000/api-docs (en local)
+
+## 🔒 Protection de branche
+
+Activez la règle GitHub :
+
+- Settings > Branches > Add rule > Require status checks to pass before merging
+- Sélectionnez "CI" comme check obligatoire
+- 1 review obligatoire avant merge sur main
+
+## 🛠️ Synchronisation doc/code
+
+- Pour vérifier la présence des routes principales dans la doc OpenAPI :
+
+```sh
+npm run check:openapi
+```
+
+Ajoutez ce script dans package.json :
+
+```json
+"check:openapi": "node ./scripts/check-openapi-sync.js"
+```
+
+---
+
 ## Prérequis
 
 - **Node.js** 20+

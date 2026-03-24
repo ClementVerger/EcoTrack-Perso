@@ -1,0 +1,144 @@
+openapi: 3.0.3
+info:
+  title: EcoTrack API
+  version: 1.0.0
+  description: Documentation de l’API EcoTrack
+servers:
+  - url: http://localhost:3000
+paths:
+  /auth/login:
+    post:
+      summary: Authentification utilisateur
+      tags:
+        - auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Identifiants invalides
+  /reports:
+    get:
+      summary: Liste des signalements
+      tags:
+        - reports
+      responses:
+        '200':
+          description: Liste des signalements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+  /containers:
+    get:
+      summary: Liste des conteneurs
+      tags:
+        - containers
+      responses:
+        '200':
+          description: Liste des conteneurs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Container'
+  /routes:
+    get:
+      summary: Liste des tournées
+      tags:
+        - routes
+      responses:
+        '200':
+          description: Liste des tournées
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Route'
+  /notifications:
+    get:
+      summary: Liste des notifications
+      tags:
+        - notifications
+      responses:
+        '200':
+          description: Liste des notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+    Container:
+      type: object
+      properties:
+        id:
+          type: integer
+        location:
+          type: string
+        status:
+          type: string
+    Route:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        date:
+          type: string
+          format: date
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        message:
+          type: string
+        date:
+          type: string
+          format: date-time

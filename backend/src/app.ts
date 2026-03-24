@@ -7,6 +7,11 @@ import { notFoundHandler } from './shared/middlewares/notFoundHandler.js';
 import { errorHandler } from './shared/middlewares/errorHandler.js';
 import routes from './routes/index.js';
 
+// Swagger/OpenAPI
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yamljs';
+import path from 'path';
+
 const app = express();
 
 // Security
@@ -19,6 +24,11 @@ app.use(express.urlencoded({ extended: false }));
 
 // Logging
 app.use(requestLogger);
+
+// Documentation OpenAPI (Swagger)
+const openApiPath = path.join(__dirname, '../docs/openapi.yaml');
+const openApiSpec = YAML.load(openApiPath);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 // Routes
 app.use(routes);
