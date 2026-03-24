@@ -1,15 +1,18 @@
-import { Pool } from 'pg';
+import SequelizePkg from 'sequelize';
+const { Sequelize } = SequelizePkg;
 import { config } from './index.js';
 
-export const pool = new Pool({
-  connectionString: config.DATABASE_URL,
+// Création de l'instance Sequelize
+const sequelize = new Sequelize(config.DATABASE_URL, {
+  dialect: 'postgres',
+  logging: false,
 });
+
+export default sequelize;
 
 export async function checkDatabaseConnection(): Promise<boolean> {
   try {
-    const client = await pool.connect();
-    await client.query('SELECT 1');
-    client.release();
+    await sequelize.authenticate();
     return true;
   } catch {
     return false;

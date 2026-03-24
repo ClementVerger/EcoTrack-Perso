@@ -1,5 +1,5 @@
 import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/database';
+import type { Sequelize } from 'sequelize';
 
 interface ReportAttributes {
   id: number;
@@ -30,45 +30,48 @@ export class Report
   public resolved_at?: Date;
 }
 
-Report.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
+export function initReport(sequelize: Sequelize) {
+  Report.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true,
+      },
+      user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: { model: 'users', key: 'id' },
+      },
+      container_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: { model: 'containers', key: 'id' },
+      },
+      type: {
+        type: DataTypes.ENUM('citizen_full', 'agent_anomaly'),
+        allowNull: false,
+      },
+      status: {
+        type: DataTypes.ENUM('pending', 'in_progress', 'resolved', 'rejected'),
+        allowNull: false,
+        defaultValue: 'pending',
+      },
+      description: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      created_at: DataTypes.DATE,
+      updated_at: DataTypes.DATE,
+      resolved_at: DataTypes.DATE,
     },
-    user_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: { model: 'users', key: 'id' },
+    {
+      sequelize,
+      tableName: 'reports',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
     },
-    container_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: { model: 'containers', key: 'id' },
-    },
-    type: {
-      type: DataTypes.ENUM('citizen_full', 'agent_anomaly'),
-      allowNull: false,
-    },
-    status: {
-      type: DataTypes.ENUM('pending', 'in_progress', 'resolved', 'rejected'),
-      allowNull: false,
-      defaultValue: 'pending',
-    },
-    description: {
-      type: DataTypes.TEXT,
-      allowNull: true,
-    },
-    created_at: DataTypes.DATE,
-    updated_at: DataTypes.DATE,
-    resolved_at: DataTypes.DATE,
-  },
-  {
-    sequelize,
-    tableName: 'reports',
-    timestamps: true,
-    createdAt: 'created_at',
-    updatedAt: 'updated_at',
-  },
-);
+  );
+  return Report;
+}

@@ -1,5 +1,5 @@
 import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/database';
+import type { Sequelize } from 'sequelize';
 
 interface ZoneAttributes {
   id: number;
@@ -13,42 +13,40 @@ interface ZoneAttributes {
 interface ZoneCreationAttributes extends Optional<ZoneAttributes, 'id'> {}
 
 export class Zone extends Model<ZoneAttributes, ZoneCreationAttributes> implements ZoneAttributes {
-  public id!: number;
-  public name!: string;
-  public geom?: object;
-  public parent_zone_id?: number;
-  public readonly created_at!: Date;
-  public readonly updated_at!: Date;
+  // Les propriétés sont définies par Sequelize, inutile de les redéclarer ici pour éviter les warnings
 }
 
-Zone.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
+export function initZone(sequelize: Sequelize) {
+  Zone.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true,
+      },
+      name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      geom: {
+        type: DataTypes.GEOMETRY,
+        allowNull: true,
+      },
+      parent_zone_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: { model: 'zones', key: 'id' },
+      },
+      created_at: DataTypes.DATE,
+      updated_at: DataTypes.DATE,
     },
-    name: {
-      type: DataTypes.STRING,
-      allowNull: false,
+    {
+      sequelize,
+      tableName: 'zones',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
     },
-    geom: {
-      type: DataTypes.GEOMETRY,
-      allowNull: true,
-    },
-    parent_zone_id: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
-      references: { model: 'zones', key: 'id' },
-    },
-    created_at: DataTypes.DATE,
-    updated_at: DataTypes.DATE,
-  },
-  {
-    sequelize,
-    tableName: 'zones',
-    timestamps: true,
-    createdAt: 'created_at',
-    updatedAt: 'updated_at',
-  },
-);
+  );
+  return Zone;
+}

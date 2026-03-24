@@ -7,11 +7,6 @@ jest.mock('../../src/modules/reports/reports.repository', () => ({
   findReports: jest.fn(),
 }));
 
-jest.mock('../../src/config/database', () => ({
-  pool: {},
-  checkDatabaseConnection: jest.fn().mockResolvedValue(true),
-}));
-
 import * as reportsRepository from '../../src/modules/reports/reports.repository';
 
 const mockCreate = reportsRepository.createReport as jest.MockedFunction<

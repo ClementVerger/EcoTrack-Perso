@@ -1,5 +1,5 @@
 import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/database';
+import type { Sequelize } from 'sequelize';
 
 interface NotificationAttributes {
   id: number;
@@ -17,60 +17,54 @@ interface NotificationCreationAttributes extends Optional<NotificationAttributes
 
 export class Notification
   extends Model<NotificationAttributes, NotificationCreationAttributes>
-  implements NotificationAttributes
-{
-  public id!: number;
-  public user_id!: number;
-  public type!: 'info' | 'alert' | 'reward';
-  public payload!: object;
-  public status!: 'sent' | 'read' | 'failed';
-  public sent_at?: Date;
-  public read_at?: Date;
-  public readonly created_at!: Date;
-  public readonly updated_at!: Date;
+  implements NotificationAttributes {
+  // Les propriétés sont définies par Sequelize, inutile de les redéclarer ici pour éviter les warnings
 }
 
-Notification.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
+export function initNotification(sequelize: Sequelize) {
+  Notification.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true,
+      },
+      user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        // L'initialisation et les associations sont gérées dans models/index.ts
+      },
+      type: {
+        type: DataTypes.ENUM('info', 'alert', 'reward'),
+        allowNull: false,
+      },
+      payload: {
+        type: DataTypes.JSONB,
+        allowNull: false,
+      },
+      status: {
+        type: DataTypes.ENUM('sent', 'read', 'failed'),
+        // references: { model: 'users', key: 'id' }, // Commented out to avoid circular dependency
+        defaultValue: 'sent',
+      },
+      sent_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      read_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      created_at: DataTypes.DATE,
+      updated_at: DataTypes.DATE,
     },
-    user_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: { model: 'users', key: 'id' },
+    {
+      sequelize,
+      tableName: 'notifications',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
     },
-    type: {
-      type: DataTypes.ENUM('info', 'alert', 'reward'),
-      allowNull: false,
-    },
-    payload: {
-      type: DataTypes.JSONB,
-      allowNull: false,
-    },
-    status: {
-      type: DataTypes.ENUM('sent', 'read', 'failed'),
-      allowNull: false,
-      defaultValue: 'sent',
-    },
-    sent_at: {
-      type: DataTypes.DATE,
-      allowNull: true,
-    },
-    read_at: {
-      type: DataTypes.DATE,
-      allowNull: true,
-    },
-    created_at: DataTypes.DATE,
-    updated_at: DataTypes.DATE,
-  },
-  {
-    sequelize,
-    tableName: 'notifications',
-    timestamps: true,
-    createdAt: 'created_at',
-    updatedAt: 'updated_at',
-  },
-);
+  );
+  return Notification;
+}

@@ -1,12 +1,3 @@
-Parfait — voici ton fichier **prêt à copier/coller** dans :
-
-```text
-docs/ai/us-arch-03.md
-```
-
----
-
-````md
 # 🧩 US-ARCH-03 — Mettre en place la CI/CD et la documentation API
 
 ---

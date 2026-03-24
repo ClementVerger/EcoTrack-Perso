@@ -1,6 +1,5 @@
 import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/database';
-import { Role } from './role';
+import type { Sequelize } from 'sequelize';
 
 interface UserAttributes {
   id: number;
@@ -16,57 +15,51 @@ interface UserAttributes {
 interface UserCreationAttributes extends Optional<UserAttributes, 'id'> {}
 
 export class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
-  public id!: number;
-  public email!: string;
-  public password_hash!: string;
-  public role_id!: number;
-  public zone_id?: number;
-  public is_active!: boolean;
-  public readonly created_at!: Date;
-  public readonly updated_at!: Date;
+  // Les propriétés sont définies par Sequelize, inutile de les redéclarer ici pour éviter les warnings
 }
 
-User.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
+export function initUser(sequelize: Sequelize) {
+  User.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true,
+      },
+      email: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true,
+      },
+      password_hash: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      role_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: { model: 'roles', key: 'id' },
+      },
+      zone_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: { model: 'zones', key: 'id' },
+      },
+      is_active: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
+      },
+      created_at: DataTypes.DATE,
+      updated_at: DataTypes.DATE,
     },
-    email: {
-      type: DataTypes.STRING,
-      allowNull: false,
-      unique: true,
+    {
+      sequelize,
+      tableName: 'users',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
     },
-    password_hash: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    role_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: { model: 'roles', key: 'id' },
-    },
-    zone_id: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
-      references: { model: 'zones', key: 'id' },
-    },
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true,
-    },
-    created_at: DataTypes.DATE,
-    updated_at: DataTypes.DATE,
-  },
-  {
-    sequelize,
-    tableName: 'users',
-    timestamps: true,
-    createdAt: 'created_at',
-    updatedAt: 'updated_at',
-  },
-);
-
-User.belongsTo(Role, { foreignKey: 'role_id' });
+  );
+  return User;
+}

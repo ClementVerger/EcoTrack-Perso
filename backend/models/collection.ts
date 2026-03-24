@@ -1,5 +1,5 @@
 import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/database';
+// L'initialisation et les associations sont gérées dans models/index.ts
 
 interface CollectionAttributes {
   id: number;

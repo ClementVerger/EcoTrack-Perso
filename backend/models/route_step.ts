@@ -1,5 +1,5 @@
 import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/database';
+import type { Sequelize } from 'sequelize';
 
 interface RouteStepAttributes {
   id: number;
@@ -24,35 +24,38 @@ export class RouteStep
   public readonly updated_at!: Date;
 }
 
-RouteStep.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
+export function initRouteStep(sequelize: Sequelize) {
+  RouteStep.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true,
+      },
+      route_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: { model: 'routes', key: 'id' },
+      },
+      order: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      container_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: { model: 'containers', key: 'id' },
+      },
+      created_at: DataTypes.DATE,
+      updated_at: DataTypes.DATE,
     },
-    route_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: { model: 'routes', key: 'id' },
+    {
+      sequelize,
+      tableName: 'route_steps',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
     },
-    order: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-    },
-    container_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: { model: 'containers', key: 'id' },
-    },
-    created_at: DataTypes.DATE,
-    updated_at: DataTypes.DATE,
-  },
-  {
-    sequelize,
-    tableName: 'route_steps',
-    timestamps: true,
-    createdAt: 'created_at',
-    updatedAt: 'updated_at',
-  },
-);
+  );
+  return RouteStep;
+}

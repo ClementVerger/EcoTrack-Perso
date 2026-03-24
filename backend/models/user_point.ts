@@ -1,5 +1,6 @@
+// L'initialisation et les associations sont gérées dans models/index.ts
 import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/database';
+import type { Sequelize } from 'sequelize';
 
 interface UserPointAttributes {
   id: number;
@@ -22,33 +23,36 @@ export class UserPoint
   public readonly created_at!: Date;
 }
 
-UserPoint.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
+export function initUserPoint(sequelize: Sequelize) {
+  UserPoint.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true,
+      },
+      user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: { model: 'users', key: 'id' },
+      },
+      points: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      reason: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      created_at: DataTypes.DATE,
     },
-    user_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: { model: 'users', key: 'id' },
+    {
+      sequelize,
+      tableName: 'user_points',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: false,
     },
-    points: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-    },
-    reason: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    created_at: DataTypes.DATE,
-  },
-  {
-    sequelize,
-    tableName: 'user_points',
-    timestamps: true,
-    createdAt: 'created_at',
-    updatedAt: false,
-  },
-);
+  );
+  return UserPoint;
+}

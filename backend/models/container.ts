@@ -1,5 +1,5 @@
 import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/database';
+import type { Sequelize } from 'sequelize';
 
 interface ContainerAttributes {
   id: number;
@@ -30,48 +30,51 @@ export class Container
   public readonly updated_at!: Date;
 }
 
-Container.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
+export function initContainer(sequelize: Sequelize) {
+  Container.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true,
+      },
+      code: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true,
+      },
+      type: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      location: {
+        type: DataTypes.GEOMETRY,
+        allowNull: true,
+      },
+      zone_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: { model: 'zones', key: 'id' },
+      },
+      status: {
+        type: DataTypes.ENUM('active', 'inactive', 'maintenance'),
+        allowNull: false,
+        defaultValue: 'active',
+      },
+      installed_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      created_at: DataTypes.DATE,
+      updated_at: DataTypes.DATE,
     },
-    code: {
-      type: DataTypes.STRING,
-      allowNull: false,
-      unique: true,
+    {
+      sequelize,
+      tableName: 'containers',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
     },
-    type: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    location: {
-      type: DataTypes.GEOMETRY,
-      allowNull: true,
-    },
-    zone_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: { model: 'zones', key: 'id' },
-    },
-    status: {
-      type: DataTypes.ENUM('active', 'inactive', 'maintenance'),
-      allowNull: false,
-      defaultValue: 'active',
-    },
-    installed_at: {
-      type: DataTypes.DATE,
-      allowNull: true,
-    },
-    created_at: DataTypes.DATE,
-    updated_at: DataTypes.DATE,
-  },
-  {
-    sequelize,
-    tableName: 'containers',
-    timestamps: true,
-    createdAt: 'created_at',
-    updatedAt: 'updated_at',
-  },
-);
+  );
+  return Container;
+}

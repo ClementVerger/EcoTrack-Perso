@@ -1,14 +1,14 @@
 import request from 'supertest';
 import app from '../../src/app';
-
-// Mock the database check to isolate the integration test
-jest.mock('../../src/config/database', () => ({
-  pool: {},
-  checkDatabaseConnection: jest.fn().mockResolvedValue(true),
-}));
+const db = require('../../src/config/database');
 
 describe('GET /health', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('should return 200 with health status when DB is connected', async () => {
+    // On laisse le comportement réel (DB connectée)
     const res = await request(app).get('/health');
 
     expect(res.status).toBe(200);
@@ -22,8 +22,7 @@ describe('GET /health', () => {
   });
 
   it('should return 503 when DB is disconnected', async () => {
-    const { checkDatabaseConnection } = require('../../src/config/database');
-    (checkDatabaseConnection as jest.Mock).mockResolvedValueOnce(false);
+    jest.spyOn(db, 'checkDatabaseConnection').mockResolvedValueOnce(false);
 
     const res = await request(app).get('/health');
 
@@ -33,8 +32,9 @@ describe('GET /health', () => {
       status: 'degraded',
       database: 'disconnected',
     });
+    // On peut ajouter d'autres assertions si besoin
   });
-});
+}); // Closing the describe block for 'GET /health'
 
 describe('404 handler', () => {
   it('should return 404 JSON for unknown routes', async () => {
