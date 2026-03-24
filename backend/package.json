@@ -14,7 +14,12 @@
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write \"src/**/*.ts\"",
-    "prepare": "cd .. && husky"
+    "prepare": "cd .. && husky",
+    "db:migrate": "dotenv -e .env sequelize-cli db:migrate",
+    "db:migrate:undo": "dotenv -e .env sequelize-cli db:migrate:undo:all",
+    "db:seed": "dotenv -e .env sequelize-cli db:seed:all",
+    "db:seed:undo": "dotenv -e .env sequelize-cli db:seed:undo:all",
+    "db:reset": "npm run db:migrate:undo && npm run db:migrate && npm run db:seed"
   },
   "lint-staged": {
     "*.ts": [
@@ -34,12 +39,15 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "helmet": "^8.1.0",
     "morgan": "^1.10.1",
-    "pg": "^8.20.0"
+    "pg": "^8.11.3",
+    "sequelize": "^6.37.8",
+    "sequelize-cli": "^6.6.5"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
@@ -51,6 +59,7 @@
     "@types/supertest": "^7.2.0",
     "@typescript-eslint/eslint-plugin": "^8.57.1",
     "@typescript-eslint/parser": "^8.57.1",
+    "dotenv-cli": "^11.0.0",
     "eslint": "^10.1.0",
     "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
